@@ -25,19 +25,46 @@ Referências que existem hoje e valem a leitura (nenhuma é Laravel-first e algu
 - Fake para testes (`CloudStack::fake()`)
 - Publicação no Packagist
 
+### Publicação do SDK (será público)
+
+O SDK vai num repositório próprio e público; este repo continua como ambiente de dev.
+
+- **Licença:** MIT (padrão no ecossistema Laravel) ou Apache-2.0 (alinhada ao CloudStack, com concessão de patentes)
+- **Nome:** "Apache CloudStack" é marca da Apache Software Foundation. Evite nome de pacote que pareça oficial (como `apache/cloudstack`) e declare no README que o projeto não é afiliado nem endossado pela ASF
+- **Código gerado:** versionar o código gerado junto com o gerador, para que quem instala não precise rodar nada e o diff mostre o que mudou entre versões do CloudStack
+- **CI:** rodar a suíte contra o container do simulator (a imagem é pesada, o job demora)
+- **Versionamento:** começar em `0.x`, com aviso de que a API pública pode mudar, e documentar com quais versões do CloudStack foi testado
+- **Segurança:** nenhuma chave real em exemplos ou testes e um `SECURITY.md`
+- **Antes de publicar:** teste de unidade da assinatura HMAC, fluxo completo de job assíncrono, README com exemplo em Laravel, `CONTRIBUTING.md` e `LICENSE`
+
 ## Fase 3: backend + app mobile
 
 O app **não** guarda API key e secret do CloudStack. Um backend Laravel usa o SDK e expõe uma API própria, com autenticação própria.
 
-Escopo inicial do app, focado no dia a dia:
+O app opera em **dois planos** (detalhes em [07-controle-da-vm.md](07-controle-da-vm.md)):
+
+1. **Plano de controle (CloudStack):** via API
+2. **Plano interno da VM (guest):** via console, SSH ou agente próprio, porque o CloudStack só vê a VM por fora
+
+### 3a. Plano de controle (testável no simulator)
 
 1. Listar VMs, iniciar, parar e reiniciar
 2. Deploy a partir de template
 3. Snapshots
-4. Alertas e uso de recursos
-5. Console (depois)
+4. Métricas vindas do hypervisor (CPU, rede e I/O de disco) e alertas
 
 Criar zone, pod, cluster e storage fica fora do app. É um setup raro e cheio de detalhe de rede, melhor feito na UI web.
+
+### 3b. Plano interno da VM (exige o lab com KVM)
+
+1. **MVP:** console do CloudStack numa WebView e chave SSH injetada no deploy
+2. **Terminal no app:** SSH proxiado pelo backend, com WebSocket e `xterm`
+3. **Agente próprio:** instalado via `userdata` (cloud-init), para métricas reais, logs, processos e comandos
+
+### Segurança do backend
+
+- Cada usuário do app mapeia para uma **account do CloudStack**, e o backend usa as chaves dessa conta, para o CloudStack aplicar as permissões
+- Auditoria das ações, confirmação em ações destrutivas e limite de taxa
 
 Stack do app: Flutter para um app de produção; NativePHP se a ideia for exercitar o SDK de ponta a ponta em PHP.
 
@@ -54,3 +81,5 @@ Já existem MCPs de comunidade para o CloudStack (um deles com 477+ tools, outro
 - Qual tag do simulator fixar
 - Gerador próprio ou adaptar o `myena/cloudstack-client-generator`
 - Flutter ou NativePHP no app
+- Licença do SDK: MIT ou Apache-2.0
+- Canal inicial para o plano interno da VM: SSH proxiado ou agente próprio

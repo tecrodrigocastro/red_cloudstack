@@ -46,6 +46,9 @@ python3 scripts/cs_call.py listVirtualMachines listall=true
 - [docs/02-api-e-autenticacao.md](docs/02-api-e-autenticacao.md): assinatura HMAC, jobs assíncronos e `listApis`
 - [docs/03-roadmap.md](docs/03-roadmap.md): plano para SDK Laravel, backend, app mobile e MCP
 - [docs/04-lab-real-kvm.md](docs/04-lab-real-kvm.md): da dev machine para o home lab de verdade
+- [docs/05-conceitos-e-provisionamento.md](docs/05-conceitos-e-provisionamento.md): zone, pod, cluster, host, storage e o fluxo de provisionamento de uma VM
+- [docs/06-hospedagem-vps.md](docs/06-hospedagem-vps.md): como funciona uma hospedagem de VPS, com e sem CloudStack
+- [docs/07-controle-da-vm.md](docs/07-controle-da-vm.md): o que o CloudStack vê da VM e como o app chega por dentro dela
 
 ## Status
 
@@ -53,8 +56,9 @@ python3 scripts/cs_call.py listVirtualMachines listall=true
 - [x] Bootstrap (datacenter + chaves de API)
 - [x] Cliente assinado de referência (`scripts/cs_call.py`)
 - [ ] Gerador de SDK a partir do `listApis`
-- [ ] Pacote Laravel
-- [ ] Backend + app mobile
+- [ ] Pacote Laravel (repo próprio, público)
+- [ ] Backend + app mobile: plano de controle (CloudStack)
+- [ ] App mobile: plano interno da VM (console, SSH, agente)
 - [ ] MCP próprio (ou avaliação dos existentes)
 
 > Nota: os scripts foram escritos a partir da documentação oficial da imagem e ainda precisam de uma primeira rodada real numa máquina com Docker. Se algum passo do bootstrap falhar, veja o troubleshooting em `docs/01-simulator.md` e ajuste.

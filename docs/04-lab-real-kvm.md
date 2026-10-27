@@ -1,6 +1,6 @@
 # Do simulator para o lab real (KVM)
 
-O simulator valida API, SDK e app. Console, rede real e VMs que realmente ligam só no lab de verdade.
+O simulator valida API, SDK e o plano de controle do app. Console, SSH, agente na VM, rede real e VMs que realmente ligam só no lab de verdade (veja [07-controle-da-vm.md](07-controle-da-vm.md)).
 
 ## Topologia mínima
 
