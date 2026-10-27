@@ -1,0 +1,8 @@
+services:
+  cloudstack:
+    image: apache/cloudstack-simulator:${CLOUDSTACK_SIM_TAG:-latest}
+    container_name: cloudstack-simulator
+    ports:
+      # UI + API do CloudStack (a imagem escuta em 5050 dentro do container)
+      - "${CLOUDSTACK_PORT:-8080}:5050"
+    restart: unless-stopped
