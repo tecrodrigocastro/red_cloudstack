@@ -76,6 +76,56 @@ Já existem MCPs de comunidade para o CloudStack (um deles com 477+ tools, outro
 2. Avaliar o custo de contexto de expor centenas de tools
 3. Se valer, construir um próprio em PHP reaproveitando o SDK, com chaves de escopo mínimo (somente leitura no começo)
 
+### IA local no app (ex.: Gemma on-device) + MCP
+
+A ideia é o app ter uma IA local pra conversar em linguagem natural e operar a
+nuvem (e, no limite, até fazer deploy a partir de um repositório do GitHub).
+O ponto importante: o MCP **não roda no celular**. O modelo local é só a
+camada de linguagem; quem executa qualquer coisa continua sendo o backend
+já previsto na Fase 3 (com conta mapeada, chaves escopadas, auditoria e
+confirmação em ações destrutivas).
+
+```
+App (Gemma local, chat/voz)
+   -> interpreta a intencao, decide quais tools chamar
+   -> acao destrutiva/multi-etapa: monta um plano e pede confirmacao
+        | (qualquer acao real exige rede)
+Backend (dono do MCP server, PHP, reaproveita o SDK)
+   -> autentica o usuario, mapeia pra account do CloudStack
+   -> rate limit + auditoria (ja previsto na Fase 3)
+   -> expoe so um subconjunto curado de tools, nao os ~865 comandos
+        |
+SDK PHP -> API do CloudStack / API do GitHub
+```
+
+Pontos que isso muda em relação ao plano original do MCP:
+
+- **"Local" tem limite de utilidade.** Toda ação real depende de rede de
+  qualquer jeito — o ganho de rodar o modelo local é latência/privacidade da
+  conversa e funcionar offline só pra perguntas que não dependem de estado
+  (ex.: "o que é um pod?"), não autonomia de infra offline.
+- **Curadoria de tools é ainda mais crítica aqui.** Um modelo pequeno
+  on-device tem tool-calling mais frágil que os de nuvem. Mesmo padrão já
+  usado no SDK (ver `cloudstack-client-php`): poucos comandos bem modelados
+  por domínio, não os ~865 de uma vez.
+- **Gate de confirmação pra ações irreversíveis.** Mesma regra da seção de
+  segurança da Fase 3: o modelo nunca executa `destroyVirtualMachine` ou um
+  deploy sozinho, só monta a intenção; o app confirma explicitamente antes
+  de mandar pro backend.
+- **Deploy via GitHub é um domínio à parte, não "mais uma tool do
+  CloudStack".** Rodar código de um repo é execução de código arbitrário,
+  risco bem maior que provisionar VM. Trataria como uma extensão nova
+  (possível Fase 5), com namespace de tools próprio (`deploy.*` separado de
+  `cloudstack.*`), GitHub App com permissão restrita a repositório
+  específico (nunca org inteira), e o caminho técnico provavelmente passa
+  pelo "agente próprio" já previsto na Fase 3b (o agente na VM recebe o
+  comando de deploy, o MCP não mexe na VM por fora).
+- **Modelo híbrido pra raciocínio pesado.** Pedidos multi-etapa (ex.: "faz
+  deploy dessa branch e escala se CPU passar de 80%") tendem a quebrar o
+  plano de um modelo pequeno local. Faz sentido o backend escalar pra um
+  modelo maior de nuvem quando detectar que o pedido é multi-step, mantendo
+  o modelo local só pra intents simples e diretas.
+
 ## Decisões em aberto
 
 - Qual tag do simulator fixar
@@ -83,3 +133,6 @@ Já existem MCPs de comunidade para o CloudStack (um deles com 477+ tools, outro
 - Flutter ou NativePHP no app
 - Licença do SDK: MIT ou Apache-2.0
 - Canal inicial para o plano interno da VM: SSH proxiado ou agente próprio
+- Qual modelo local usar no app (ex.: Gemma on-device) e onde fica o corte entre ele e um modelo maior de nuvem
+- Escopo exato das tools do MCP expostas pro app (quais comandos, por domínio)
+- Se/quando entrar deploy via GitHub: escopo do GitHub App e se vira mesmo uma Fase 5 separada
