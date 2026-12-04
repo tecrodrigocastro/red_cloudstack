@@ -1,6 +1,6 @@
 # red_cloudstack
 
-Monorepo pra construir em cima do **Apache CloudStack**: o simulator pra dev, um SDK PHP gerado a partir do `listApis`, um backend Laravel modular por cima do SDK, um app mobile pra operar a nuvem e, possivelmente, um MCP próprio.
+Projeto de estudo de home lab em cima do **Apache CloudStack**: monorepo com o simulator pra dev, um SDK PHP gerado a partir do `listApis`, um backend Laravel modular por cima do SDK, um app mobile pra operar a nuvem e, possivelmente, um MCP próprio.
 
 Este repositório sobe o **CloudStack Simulator** (imagem oficial `apache/cloudstack-simulator`) em Docker. Ele roda o management server de verdade, com a API real, mas simula o hypervisor. Serve para desenvolver e testar SDK, backend e app sem precisar de um host KVM.
 
