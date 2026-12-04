@@ -1,8 +1,14 @@
 # red_cloudstack
 
-Ambiente de desenvolvimento para construir em cima do **Apache CloudStack**: um SDK PHP/Laravel para a API, um app mobile para operar a nuvem e, possivelmente, um MCP próprio.
+Monorepo pra construir em cima do **Apache CloudStack**: o simulator pra dev, um SDK PHP gerado a partir do `listApis`, um backend Laravel modular por cima do SDK, um app mobile pra operar a nuvem e, possivelmente, um MCP próprio.
 
 Este repositório sobe o **CloudStack Simulator** (imagem oficial `apache/cloudstack-simulator`) em Docker. Ele roda o management server de verdade, com a API real, mas simula o hypervisor. Serve para desenvolver e testar SDK, backend e app sem precisar de um host KVM.
+
+## Estrutura
+
+- `docker-compose.yml`, `scripts/`, `docs/`: o ambiente de dev (simulator)
+- `backend/packages/cloudstack-client-php`: SDK PHP gerado a partir do `listApis` (ver `backend/packages/cloudstack-client-php/README.md`)
+- `backend/app-modules/`: API Laravel modular por cima do SDK (ver `backend/README.md`)
 
 ## Início rápido
 
@@ -55,9 +61,8 @@ python3 scripts/cs_call.py listVirtualMachines listall=true
 - [x] Simulator via Docker Compose
 - [x] Bootstrap (datacenter + chaves de API)
 - [x] Cliente assinado de referência (`scripts/cs_call.py`)
-- [ ] Gerador de SDK a partir do `listApis`
-- [ ] Pacote Laravel (repo próprio, público)
-- [ ] Backend + app mobile: plano de controle (CloudStack)
+- [x] Gerador de SDK a partir do `listApis` (`backend/packages/cloudstack-client-php`, subconjunto de comandos)
+- [x] Backend Laravel modular: plano de controle (listar/deploy/start/stop/reboot/destroy de VM, auditoria, confirmação em ação destrutiva)
 - [ ] App mobile: plano interno da VM (console, SSH, agente)
 - [ ] MCP próprio (ou avaliação dos existentes)
 

@@ -1,0 +1,12 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan.modules.php
+
+parameters:
+    level: 8
+    checkImplicitMixed: true
+
+    tmpDir: .cache/phpstan
+
+    paths:
+        - app

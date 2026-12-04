@@ -1,0 +1,27 @@
+{
+	"name": "modules/control",
+	"description": "Controle de VMs do CloudStack (zones, templates, ciclo de vida de VM) por cima do SDK",
+	"type": "library",
+	"version": "1.0",
+	"license": "proprietary",
+	"require": {
+		"modules/audit": "*",
+		"tecrodrigocastro/cloudstack-client-php": "*"
+	},
+	"autoload": {
+		"psr-4": {
+			"Modules\\Control\\": "src/",
+			"Modules\\Control\\Tests\\": "tests/",
+			"Modules\\Control\\Database\\Factories\\": "database/factories/",
+			"Modules\\Control\\Database\\Seeders\\": "database/seeders/"
+		}
+	},
+	"minimum-stability": "stable",
+	"extra": {
+		"laravel": {
+			"providers": [
+				"Modules\\Control\\Providers\\ControlServiceProvider"
+			]
+		}
+	}
+}

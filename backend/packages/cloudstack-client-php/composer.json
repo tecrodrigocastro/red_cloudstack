@@ -1,0 +1,25 @@
+{
+    "name": "tecrodrigocastro/cloudstack-client-php",
+    "description": "Cliente PHP para a API do Apache CloudStack, gerado a partir do listApis. Projeto independente, nao afiliado nem endossado pela Apache Software Foundation.",
+    "type": "library",
+    "version": "0.1.0",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cloudstack\\Client\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cloudstack\\Client\\Tests\\": "tests/"
+        }
+    }
+}

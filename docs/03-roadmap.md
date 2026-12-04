@@ -6,28 +6,35 @@ Ordem pensada para ter algo testável cedo e deixar o que é mais incerto para d
 
 Simulator em Docker, bootstrap e cliente assinado de referência. Veja o [README](../README.md).
 
-## Fase 1: gerador do SDK PHP
+## Fase 1: gerador do SDK PHP (feito, subconjunto)
 
 Gerar o cliente a partir do `listApis`, em vez de escrever método por método.
+Implementado em `backend/packages/cloudstack-client-php`: gerador em Python
+(`generator/generate.py`), request/response tipados, assinatura HMAC-SHA1
+(`src/Signature.php`), jobs assíncronos (`AsyncJob` + `Client::wait()`).
+Cobertura hoje é um subconjunto curado (zones, service offerings,
+templates, ciclo de vida de VM, volumes, snapshots, métricas, alerts,
+events — ver `generator/commands.txt`), não os ~865 comandos. CI contra o
+simulator ainda não existe (só testes locais via `vendor/bin/phpunit`).
 
-- Ler o JSON do `listApis` e gerar, para cada comando, uma classe de request tipada (parâmetros obrigatórios e opcionais) e um DTO de resposta
-- Assinatura HMAC-SHA1 num middleware (ver [02-api-e-autenticacao.md](02-api-e-autenticacao.md))
-- Tratamento de jobs assíncronos como cidadão de primeira classe
-- Testes contra o simulator na CI
+Falta: CI contra o simulator, e expandir a cobertura de comandos conforme o backend for precisando.
 
 Referências que existem hoje e valem a leitura (nenhuma é Laravel-first e algumas estão abandonadas): `myena/cloudstack-client-generator` (gera a partir da API, v4.8+), `pcextreme/cloudstack` e `1stel/cloudstack-php-client` (abandonado).
 
 ## Fase 2: pacote Laravel
 
-- Service provider, config publicável e facade
-- Client sobre o `Http` do Laravel (ou Saloon), com retry e timeout
-- Jobs e eventos para operações assíncronas
-- Fake para testes (`CloudStack::fake()`)
-- Publicação no Packagist
+> Decisão revista: o SDK ficou dentro do monorepo (`backend/packages/cloudstack-client-php`),
+> não num repositório próprio, pra simplificar o dia a dia do backend (Fase 3).
+> Virar pacote standalone no Packagist é opcional, pra depois.
 
-### Publicação do SDK (será público)
+- [x] Fake para testes (`Gateways\FakeCloudstackGateway`, no módulo `control` do backend)
+- [ ] Service provider, config publicável e facade standalone (hoje a config mora no backend, `config/cloudstack.php`)
+- [ ] Client sobre o `Http` do Laravel (ou Saloon), com retry e timeout — hoje é cURL puro, sem retry
+- [ ] Publicação no Packagist
 
-O SDK vai num repositório próprio e público; este repo continua como ambiente de dev.
+### Publicação do SDK (opcional, pra depois)
+
+Se decidir extrair pra repositório próprio e público:
 
 - **Licença:** MIT (padrão no ecossistema Laravel) ou Apache-2.0 (alinhada ao CloudStack, com concessão de patentes)
 - **Nome:** "Apache CloudStack" é marca da Apache Software Foundation. Evite nome de pacote que pareça oficial (como `apache/cloudstack`) e declare no README que o projeto não é afiliado nem endossado pela ASF
@@ -48,10 +55,10 @@ O app opera em **dois planos** (detalhes em [07-controle-da-vm.md](07-controle-d
 
 ### 3a. Plano de controle (testável no simulator)
 
-1. Listar VMs, iniciar, parar e reiniciar
-2. Deploy a partir de template
-3. Snapshots
-4. Métricas vindas do hypervisor (CPU, rede e I/O de disco) e alertas
+1. [x] Listar VMs, iniciar, parar e reiniciar — `backend/app-modules/control`, endpoints `/api/v1/virtual-machines/*`
+2. [x] Deploy a partir de template — `POST /api/v1/virtual-machines`
+3. [ ] Snapshots — o SDK já suporta (`createSnapshot`/`listSnapshots`/`deleteSnapshot`), falta expor no backend
+4. [ ] Métricas vindas do hypervisor (CPU, rede e I/O de disco) e alertas — idem, SDK pronto (`listVirtualMachinesMetrics`, `listAlerts`, `listEvents`), falta endpoint
 
 Criar zone, pod, cluster e storage fica fora do app. É um setup raro e cheio de detalhe de rede, melhor feito na UI web.
 
@@ -63,8 +70,10 @@ Criar zone, pod, cluster e storage fica fora do app. É um setup raro e cheio de
 
 ### Segurança do backend
 
-- Cada usuário do app mapeia para uma **account do CloudStack**, e o backend usa as chaves dessa conta, para o CloudStack aplicar as permissões
-- Auditoria das ações, confirmação em ações destrutivas e limite de taxa
+- [ ] Cada usuário do app mapeia para uma **account do CloudStack**, e o backend usa as chaves dessa conta, para o CloudStack aplicar as permissões — hoje o backend usa uma única credencial de API pra todo mundo (ver limitação conhecida em `backend/README.md`)
+- [x] Auditoria das ações — módulo `audit`, trilha append-only em `audit_logs`
+- [x] Confirmação em ações destrutivas — `DestroyVirtualMachineRequest` exige `confirm: true`
+- [x] Limite de taxa — `throttle:cloudstack-write` nas rotas que mutam
 
 Stack do app: Flutter para um app de produção; NativePHP se a ideia for exercitar o SDK de ponta a ponta em PHP.
 
@@ -129,10 +138,9 @@ Pontos que isso muda em relação ao plano original do MCP:
 ## Decisões em aberto
 
 - Qual tag do simulator fixar
-- Gerador próprio ou adaptar o `myena/cloudstack-client-generator`
 - Flutter ou NativePHP no app
-- Licença do SDK: MIT ou Apache-2.0
 - Canal inicial para o plano interno da VM: SSH proxiado ou agente próprio
+- Se/quando extrair o SDK e o backend pro repositório próprio e público (hoje os dois vivem no monorepo)
 - Qual modelo local usar no app (ex.: Gemma on-device) e onde fica o corte entre ele e um modelo maior de nuvem
 - Escopo exato das tools do MCP expostas pro app (quais comandos, por domínio)
 - Se/quando entrar deploy via GitHub: escopo do GitHub App e se vira mesmo uma Fase 5 separada
