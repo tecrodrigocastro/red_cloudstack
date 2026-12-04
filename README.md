@@ -16,7 +16,7 @@ make smoke                # chamadas assinadas de teste
 
 Depois do bootstrap:
 
-- UI: <http://localhost:8080/client> (`admin` / `password`)
+- UI: <http://localhost:8080/> (`admin` / `password`) — a nova UI em Vue.js; `/client` é só um stub de aviso ("developer mode")
 - API: `http://localhost:8080/client/api`
 - Chaves de API em `.env.local` (ignorado pelo git)
 

@@ -30,7 +30,10 @@ except Exception:
 
 echo "==> Aguardando a API em ${API} (a primeira subida pode levar alguns minutos)..."
 for i in $(seq 1 120); do
-  if curl -fsS -o /dev/null "${API}?command=listCapabilities&response=json" 2>/dev/null; then break; fi
+  # listCapabilities exige sessao nesta versao (HTTP 401): qualquer resposta HTTP
+  # (exceto 000, que indica conexao recusada/timeout) ja mostra que a API esta no ar.
+  CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${API}?command=listCapabilities&response=json" 2>/dev/null || true)"
+  if [ -n "$CODE" ] && [ "$CODE" != "000" ]; then break; fi
   if [ "$i" -eq 120 ]; then echo "A API nao respondeu a tempo. Veja: docker logs ${CONTAINER}" >&2; exit 1; fi
   sleep 5
 done
@@ -89,5 +92,5 @@ CLOUDSTACK_SECRET_KEY=${SECRET}
 EOF
 
 echo "==> Pronto. Chaves salvas em .env.local (ignorado pelo git)."
-echo "    UI: http://localhost:${PORT}/client  (${ADMIN_USER} / ${ADMIN_PASSWORD})"
+echo "    UI: http://localhost:${PORT}/  (${ADMIN_USER} / ${ADMIN_PASSWORD})"
 echo "    Teste: scripts/cs_call.py listZones"
